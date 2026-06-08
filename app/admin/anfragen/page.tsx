@@ -237,7 +237,8 @@ export default async function AdminAnfragenPage({
 
               <p className="mt-4 max-w-2xl text-base leading-7 text-blue-100">
                 Hier siehst und bearbeitest Du die Anfragen, die über das Formular
-                „Individuelle Bestellung“ eingegangen sind. Status, interne Notizen,
+                "
+“Individuelle Bestellung“ eingegangen sind. Status, interne Notizen,
                 schnelle Mailantworten und Löschfunktion sind direkt im Backend möglich.
               </p>
             </div>
@@ -537,3 +538,4 @@ export default async function AdminAnfragenPage({
     </main>
   );
 }
+

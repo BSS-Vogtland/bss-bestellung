@@ -8,16 +8,23 @@ type LayoutShellProps = {
   children: ReactNode;
 };
 
-const LOGO_SRC = "/bss-logo-transparent.png";
+type NavigationItem = {
+  label: string;
+  href: string;
+  external?: boolean;
+};
 
-const publicNavigation = [
+const LOGO_SRC = "/bss-logo-transparent.png";
+const CUSTOMER_PORTAL_URL = "https://portal.bss-bestellung.de";
+
+const publicNavigation: NavigationItem[] = [
   { label: "Start", href: "/" },
   { label: "Klassiker", href: "/klassiker" },
   { label: "Technik auf Lager", href: "/technik-auf-lager" },
   { label: "Techniker-Service", href: "/techniker-service" },
   { label: "Kassensysteme", href: "/kassensysteme" },
   { label: "KI für Unternehmen", href: "/ki-fuer-unternehmen" },
-  { label: "Kundenbereich", href: "/kundenbereich" },
+  { label: "Kundenbereich", href: CUSTOMER_PORTAL_URL, external: true },
 ];
 
 function isAdminPath(pathname: string | null) {
@@ -67,110 +74,17 @@ function AdminLogo() {
   );
 }
 
-function EmbossedFooterLogo() {
-  const maskStyle = {
-    WebkitMaskImage: `url(${LOGO_SRC})`,
-    maskImage: `url(${LOGO_SRC})`,
-    WebkitMaskRepeat: "no-repeat",
-    maskRepeat: "no-repeat",
-    WebkitMaskPosition: "left center",
-    maskPosition: "left center",
-    WebkitMaskSize: "contain",
-    maskSize: "contain",
-  };
-
-  return (
-    <div className="relative h-[120px] w-[390px] max-w-full overflow-visible">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-black"
-        style={{
-          ...maskStyle,
-          transform: "translate(4px, 4px)",
-          opacity: 0.62,
-          filter: "blur(1px)",
-        }}
-      />
-
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[#020814]"
-        style={{
-          ...maskStyle,
-          transform: "translate(2px, 2px)",
-          opacity: 0.92,
-        }}
-      />
-
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[#D9E6F5]"
-        style={{
-          ...maskStyle,
-          transform: "translate(-2.6px, -2.6px)",
-          opacity: 0.68,
-          filter: "blur(0.25px)",
-        }}
-      />
-
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-white"
-        style={{
-          ...maskStyle,
-          transform: "translate(-1px, -1px)",
-          opacity: 0.22,
-          filter: "blur(0.15px)",
-        }}
-      />
-
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[#102541]"
-        style={{
-          ...maskStyle,
-          transform: "translate(0, 0)",
-          opacity: 0.78,
-        }}
-      />
-
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[#6F849D]"
-        style={{
-          ...maskStyle,
-          transform: "translate(-0.3px, -0.3px)",
-          opacity: 0.16,
-          filter: "blur(0.6px)",
-        }}
-      />
-    </div>
-  );
-}
-
-function FooterBrand() {
-  return (
-    <div>
-      <EmbossedFooterLogo />
-
-      <p className="mt-5 max-w-2xl text-sm leading-7 text-blue-100">
-        Moderne Bestellwege, Technik auf Lager, Klassiker für Büro und Schule sowie
-        Service rund um Bürotechnik, Kassensysteme, KI-Lösungen und individuelle
-        Anfragen.
-      </p>
-    </div>
-  );
-}
-
 function PublicHeader() {
   const pathname = usePathname();
 
-  function isPublicNavActive(href: string) {
-    if (href === "/") {
+  function isPublicNavActive(item: NavigationItem) {
+    if (item.external) return false;
+
+    if (item.href === "/") {
       return pathname === "/";
     }
 
-    return pathname === href || pathname?.startsWith(`${href}/`);
+    return pathname === item.href || pathname?.startsWith(`${item.href}/`);
   }
 
   return (
@@ -191,7 +105,19 @@ function PublicHeader() {
 
         <nav className="hidden items-center gap-1 xl:flex">
           {publicNavigation.map((item) => {
-            const isActive = isPublicNavActive(item.href);
+            const isActive = isPublicNavActive(item);
+
+            if (item.external) {
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="rounded-full px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-[#F3F6F9] hover:text-[#071832]"
+                >
+                  {item.label}
+                </a>
+              );
+            }
 
             return (
               <Link
@@ -213,7 +139,10 @@ function PublicHeader() {
           <Link
             href="/individuelle-bestellung"
             className={
-              isPublicNavActive("/individuelle-bestellung")
+              isPublicNavActive({
+                label: "Individuelle Bestellung",
+                href: "/individuelle-bestellung",
+              })
                 ? "rounded-full bg-[#071832] px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-[#10274D]"
                 : "rounded-full bg-[#AF1B14] px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-[#90140F]"
             }
@@ -226,7 +155,19 @@ function PublicHeader() {
       <div className="border-t border-slate-100 bg-white px-4 py-3 xl:hidden">
         <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto">
           {publicNavigation.map((item) => {
-            const isActive = isPublicNavActive(item.href);
+            const isActive = isPublicNavActive(item);
+
+            if (item.external) {
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="shrink-0 rounded-full bg-[#F3F6F9] px-4 py-2 text-xs font-bold text-slate-700"
+                >
+                  {item.label}
+                </a>
+              );
+            }
 
             return (
               <Link
@@ -246,7 +187,10 @@ function PublicHeader() {
           <Link
             href="/individuelle-bestellung"
             className={
-              isPublicNavActive("/individuelle-bestellung")
+              isPublicNavActive({
+                label: "Individuelle Bestellung",
+                href: "/individuelle-bestellung",
+              })
                 ? "shrink-0 rounded-full bg-[#071832] px-4 py-2 text-xs font-black text-white"
                 : "shrink-0 rounded-full bg-[#AF1B14] px-4 py-2 text-xs font-black text-white"
             }
@@ -264,7 +208,18 @@ function PublicFooter() {
     <footer className="border-t border-slate-200 bg-[#071832] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-[1.3fr_0.7fr_0.7fr] md:px-8">
         <div>
-          <FooterBrand />
+          <div className="inline-flex rounded-[24px] border border-white/10 bg-white px-5 py-4 shadow-[0_18px_45px_rgba(0,0,0,0.18)]">
+  <LogoImage
+    className="h-20 w-[230px] object-contain object-left"
+    fallbackColor="#071832"
+  />
+</div>
+
+          <p className="mt-5 max-w-2xl text-sm leading-7 text-blue-100">
+            Moderne Bestellwege, Technik auf Lager, Klassiker für Büro und Schule sowie
+            Service rund um Bürotechnik, Kassensysteme, KI-Lösungen und individuelle
+            Anfragen.
+          </p>
         </div>
 
         <div>
@@ -291,6 +246,9 @@ function PublicFooter() {
             <Link href="/individuelle-bestellung" className="hover:text-white">
               Individuelle Bestellung
             </Link>
+            <a href={CUSTOMER_PORTAL_URL} className="hover:text-white">
+              Kundenbereich
+            </a>
           </div>
         </div>
 
@@ -356,6 +314,38 @@ function AdminShell({ children }: { children: ReactNode }) {
       href: "/admin/klassiker-bestellungen",
       active: pathname?.startsWith("/admin/klassiker-bestellungen"),
     },
+    {
+      label: "Technik",
+      href: "/admin/technik",
+      active:
+        pathname?.startsWith("/admin/technik") &&
+        !pathname?.startsWith("/admin/technik-anfragen"),
+    },
+    {
+      label: "Technik-Anfragen",
+      href: "/admin/technik-anfragen",
+      active: pathname?.startsWith("/admin/technik-anfragen"),
+    },
+    {
+      label: "Kassensysteme",
+      href: "/admin/kassensysteme",
+      active: pathname?.startsWith("/admin/kassensysteme"),
+    },
+    {
+      label: "Kassen-Anfragen",
+      href: "/admin/kassen-anfragen",
+      active: pathname?.startsWith("/admin/kassen-anfragen"),
+    },
+    {
+      label: "Techniker-Service",
+      href: "/admin/techniker-service",
+      active: pathname?.startsWith("/admin/techniker-service"),
+    },
+    {
+      label: "Techniker-Anfragen",
+      href: "/admin/techniker-anfragen",
+      active: pathname?.startsWith("/admin/techniker-anfragen"),
+    },
   ];
 
   return (
@@ -419,3 +409,4 @@ export default function LayoutShell({ children }: LayoutShellProps) {
     </div>
   );
 }
+

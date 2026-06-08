@@ -163,7 +163,7 @@ export default async function KlassikerPage() {
                 "Mehrere Produkte in einer Anfrage",
                 "Mengen direkt am Produkt eintragen",
                 "Toner-/Tintenangaben strukturiert erfassen",
-                "Vorbereitet für Warenwirtschafts-Export",
+                "Gesammelt anfragen statt einzeln nachfragen",
               ].map((item) => (
                 <div
                   key={item}
@@ -188,7 +188,7 @@ export default async function KlassikerPage() {
                     Klassiker-Anfrage
                   </p>
                   <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-white/75">
-                    Produkte sammeln, Mengen erfassen, Anfrage senden und später sauber
+                    Produkte sammeln, Mengen erfassen und gesammelt an BSS senden.
                     weiterverarbeiten.
                   </p>
                 </div>
@@ -209,7 +209,7 @@ export default async function KlassikerPage() {
                   Noch keine Klassiker-Produkte angelegt.
                 </p>
                 <p className="mt-3 text-sm leading-7 text-[#5B6672]">
-                  Lege die Produkte im Adminbereich an, damit sie hier erscheinen.
+                  Aktuell sind noch keine Produkte sichtbar. Bitte kontaktiere BSS direkt.
                 </p>
               </div>
             </div>
@@ -313,3 +313,4 @@ function ContactCard({
     </a>
   );
 }
+

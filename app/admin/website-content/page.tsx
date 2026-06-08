@@ -156,7 +156,7 @@ function createDefaultContent(sectionKey: string, pageKey: string): Record<strin
   if (sectionKey === "hero") {
     return {
       eyebrow: "BSS-Bestellung.de",
-      title: "Überschrift bearbeiten",
+      title: "Ãœberschrift bearbeiten",
       subtitle: "Kurzer erklärender Text für diesen Bereich.",
       primaryLabel: "Mehr erfahren",
       primaryHref: "/",
@@ -1290,7 +1290,7 @@ function PreviewShell({ title, children }: { title: string; children: ReactNode 
 
 function HeroPreview({ content }: { content: Record<string, any> }) {
   const eyebrow = getString(content.eyebrow, "BSS-Bestellung.de");
-  const title = getString(content.title || content.headline, "Hero-Überschrift");
+  const title = getString(content.title || content.headline, "Hero-Ãœberschrift");
   const subtitle = getString(
     content.subtitle || content.description || content.text,
     "Hier erscheint die Beschreibung des Hero-Bereichs."
@@ -1397,7 +1397,7 @@ function AreasPreview({ content }: { content: Record<string, any> }) {
                 {points.length > 0 ? (
                   <ul className="mt-3 grid gap-1 text-sm text-slate-700">
                     {points.slice(0, 4).map((point: any, pointIndex: number) => (
-                      <li key={pointIndex}>• {getString(point)}</li>
+                      <li key={pointIndex}>â€¢ {getString(point)}</li>
                     ))}
                   </ul>
                 ) : null}
@@ -1640,7 +1640,8 @@ export default function AdminWebsiteContentPage() {
         }
       }
 
-      setStatusMessage(`„${block.section_key}“ wurde gespeichert.`);
+      setStatusMessage(`"
+“${block.section_key}“ wurde gespeichert.`);
       await loadBlocks(selectedPageKey);
     } catch (error) {
       setErrorMessage(
@@ -1681,7 +1682,8 @@ export default function AdminWebsiteContentPage() {
 
     setBlocks((currentBlocks) => [...currentBlocks, nextBlock]);
     setStatusMessage(
-      `Neue Section „${sectionKey}“ wurde lokal angelegt. Bitte anschließend speichern.`
+      `Neue Section "
+“${sectionKey}“ wurde lokal angelegt. Bitte anschließend speichern.`
     );
     setErrorMessage(null);
   }
@@ -1807,7 +1809,8 @@ export default function AdminWebsiteContentPage() {
 
           <p className="text-sm leading-6 text-slate-600">
             Neue Sections werden zuerst nur lokal eingefügt. Danach bitte im jeweiligen Block auf{" "}
-            <strong>„Speichern“</strong> klicken.
+            <strong>"
+“Speichern“</strong> klicken.
           </p>
         </section>
 
@@ -1940,3 +1943,4 @@ export default function AdminWebsiteContentPage() {
     </main>
   );
 }
+

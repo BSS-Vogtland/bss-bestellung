@@ -116,7 +116,8 @@ function buildHtml(payload: Required<IndividualRequestPayload>) {
           </div>
 
           <p style="margin:24px 0 0;font-size:12px;color:#5c6e84;">
-            Gesendet über das Formular „Individuelle Bestellung“ auf BSS-Bestellung.de.
+            Gesendet über das Formular "
+“Individuelle Bestellung“ auf BSS-Bestellung.de.
           </p>
         </div>
       </div>
@@ -362,3 +363,4 @@ export async function POST(request: Request) {
     );
   }
 }
+

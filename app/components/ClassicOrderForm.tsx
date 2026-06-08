@@ -704,8 +704,7 @@ export default function ClassicOrderForm({ products }: ClassicOrderFormProps) {
               </button>
 
               <p className="text-xs leading-5 text-slate-500">
-                Deine Anfrage wird mit allen Positionen gespeichert und kann später im
-                Adminbereich für Warenwirtschaft/Export weiterverarbeitet werden.
+                Deine Anfrage wird mit allen Positionen an BSS gesendet. Wir prüfen die Angaben und melden uns mit dem passenden nächsten Schritt.
               </p>
             </form>
           </section>
@@ -714,3 +713,4 @@ export default function ClassicOrderForm({ products }: ClassicOrderFormProps) {
     </section>
   );
 }
+

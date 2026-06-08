@@ -1034,7 +1034,7 @@ export default async function AdminKlassikerPage() {
                     <Field
                       label="Preis"
                       name="price_label"
-                      placeholder="z. B. 29,95 €/Karton"
+                      placeholder="z. B. 29,95 â‚¬/Karton"
                     />
 
                     <Field
@@ -1070,3 +1070,4 @@ export default async function AdminKlassikerPage() {
     </main>
   );
 }
+

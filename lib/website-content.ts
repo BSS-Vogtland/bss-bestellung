@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+﻿import { createClient } from "@supabase/supabase-js";
 import { WEBSITE_CONTENT_DEFAULTS } from "@/lib/website-content-defaults";
 
 type WebsiteContentRow = {
@@ -84,3 +84,4 @@ export function getWebsiteSection<T>(
   const value = sections[sectionKey];
   return (value as T) ?? fallback;
 }
+

@@ -247,3 +247,4 @@ export const STOCK_ITEMS: StockItem[] = [
     image: "/images/site/technik.png",
   },
 ];
+

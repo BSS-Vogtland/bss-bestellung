@@ -1,363 +1,448 @@
-import Image from "next/image";
-import Link from "next/link";
+import { createClient } from "@supabase/supabase-js";
+import CashRegisterInquiryForm from "@/app/components/CashRegisterInquiryForm";
 import {
   SITE_CONFIG,
   getPhoneHref,
   getPrimaryMailtoHref,
   getWhatsappHref,
 } from "@/lib/site-config";
-import {
-  POS_AREAS,
-  POS_BENEFITS,
-  POS_STEPS,
-} from "@/lib/business-sections-data";
 
-export default function KassensystemePage() {
-  return (
-    <div className="bg-[#F9FAF9]">
-      <HeroSection />
-      <OverviewSection />
-      <AreasSection />
-      <ProcessSection />
-      <ContactSection />
-    </div>
-  );
+export const dynamic = "force-dynamic";
+
+type CashRegisterBrand = {
+  id: string;
+  name: string;
+  description: string | null;
+  logo_url: string | null;
+  website_url: string | null;
+  sort_order: number;
+  is_active: boolean;
+};
+
+type CashRegisterSystemType = {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  description: string | null;
+  suitable_for: string[];
+  highlights: string[];
+  image_url: string | null;
+  image_note: string | null;
+  sort_order: number;
+  is_active: boolean;
+};
+
+function getSupabaseAdminClient() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    return null;
+  }
+
+  return createClient(supabaseUrl, serviceRoleKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
 }
 
-function HeroSection() {
+function normalizeStringArray(value: unknown) {
+  if (Array.isArray(value)) {
+    return value.filter((item): item is string => typeof item === "string");
+  }
+
+  return [] as string[];
+}
+
+async function getCashRegisterPageData() {
+  const supabaseAdmin = getSupabaseAdminClient();
+
+  if (!supabaseAdmin) {
+    return {
+      brands: [] as CashRegisterBrand[],
+      systemTypes: [] as CashRegisterSystemType[],
+    };
+  }
+
+  const [
+    { data: brandsData, error: brandsError },
+    { data: systemTypesData, error: systemTypesError },
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("cash_register_brands")
+      .select("id, name, description, logo_url, website_url, sort_order, is_active")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true }),
+    supabaseAdmin
+      .from("cash_register_system_types")
+      .select(
+        "id, slug, title, subtitle, description, suitable_for, highlights, image_url, image_note, sort_order, is_active"
+      )
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true }),
+  ]);
+
+  if (brandsError) {
+    console.error("Fehler beim Laden der Kassenmarken:", brandsError);
+  }
+
+  if (systemTypesError) {
+    console.error("Fehler beim Laden der Kassenarten:", systemTypesError);
+  }
+
+  return {
+    brands: (brandsData ?? []) as CashRegisterBrand[],
+    systemTypes: (systemTypesData ?? []).map((item) => ({
+      ...item,
+      suitable_for: normalizeStringArray(item.suitable_for),
+      highlights: normalizeStringArray(item.highlights),
+    })) as CashRegisterSystemType[],
+  };
+}
+
+export const metadata = {
+  title: "Kassensysteme | BSS-Bestellung.de",
+  description:
+    "Kassensysteme für Handel, Gastronomie, Beauty und mobile Unternehmen. BSS hilft bei Auswahl, Einrichtung und Support.",
+};
+
+export default async function KassensystemePage() {
+  const { brands, systemTypes } = await getCashRegisterPageData();
+
   return (
-    <section className="relative overflow-hidden border-b border-[#E7EDF3] bg-[linear-gradient(180deg,#FFFFFF_0%,#F4F8FB_100%)]">
-      <div className="absolute left-[-110px] top-[-90px] h-[240px] w-[240px] rounded-full bg-[#AF1B14]/8 blur-3xl" />
-      <div className="absolute right-[-80px] top-[70px] h-[250px] w-[250px] rounded-full bg-[#374B64]/10 blur-3xl" />
+    <main className="bg-[#F9FAF9] text-[#071832]">
+      <section className="relative overflow-hidden border-b border-[#E7EDF3] bg-[linear-gradient(180deg,#FFFFFF_0%,#F4F8FB_100%)]">
+        <div className="absolute left-[-140px] top-[-140px] h-[300px] w-[300px] rounded-full bg-[#AF1B14]/10 blur-3xl" />
+        <div className="absolute right-[-120px] top-[80px] h-[280px] w-[280px] rounded-full bg-[#071832]/10 blur-3xl" />
 
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:py-20 lg:grid-cols-[1fr_1fr] lg:items-center lg:px-8 lg:py-24">
-        <div className="relative z-10">
-          <div className="inline-flex rounded-full border border-[#D6DEE6] bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#374B64]">
-            Kassensysteme
-          </div>
-
-          <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-tight tracking-[-0.03em] text-[#071832] sm:text-5xl md:text-6xl">
-            Kassensysteme klar beraten statt einfach nur auflisten.
-          </h1>
-
-          <p className="mt-6 max-w-2xl text-base leading-8 text-[#5B6672] sm:text-lg">
-            Diese Seite ist bewusst nicht als starre Produktübersicht aufgebaut,
-            sondern als sauberer Beratungs- und Einstiegsbereich für klassische
-            und digitale Kassensysteme.
-          </p>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a
-              href={getPrimaryMailtoHref("Anfrage Kassensysteme")}
-              className="inline-flex items-center justify-center rounded-2xl bg-[#071832] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#AF1B14]"
-            >
-              Kassensystem anfragen
-            </a>
-            <a
-              href={getWhatsappHref()}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center rounded-2xl border border-[#D6DEE6] bg-white px-6 py-4 text-sm font-semibold text-[#071832] transition hover:border-[#AF1B14] hover:text-[#AF1B14]"
-            >
-              Per WhatsApp schreiben
-            </a>
-          </div>
-
-          <div className="mt-10 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {POS_BENEFITS.map((item) => (
-              <div
-                key={item}
-                className="rounded-2xl border border-[#D6DEE6] bg-white/90 px-4 py-3 text-sm font-medium text-[#374B64]"
-              >
-                {item}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="overflow-hidden rounded-[30px] border border-[#D6DEE6] bg-white p-3 shadow-[0_25px_60px_rgba(7,24,50,0.08)]">
-          <div className="relative aspect-[16/11] overflow-hidden rounded-[24px]">
-            <Image
-              src="/images/site/kassensysteme.png"
-              alt="BSS Kassensysteme"
-              fill
-              className="object-cover"
-              priority
-            />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,24,50,0.05)_0%,rgba(7,24,50,0.2)_100%)]" />
-            <div className="absolute bottom-0 left-0 right-0 p-5">
-              <div className="rounded-[22px] border border-white/15 bg-white/10 p-5 text-white backdrop-blur">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
-                  Beratungsbereich
-                </p>
-                <p className="mt-3 text-xl font-semibold">
-                  Klassische und digitale Kassensysteme verständlich,
-                  hochwertig und vertrauensstark darstellen
-                </p>
-              </div>
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:px-8 lg:py-24">
+          <div className="relative z-10">
+            <div className="inline-flex rounded-full border border-[#D6DEE6] bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#374B64]">
+              Kassensysteme
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
-function OverviewSection() {
-  return (
-    <section className="border-b border-[#E7EDF3] bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Überblick"
-          title="Wofür diese Seite gedacht ist"
-          text="Die Seite soll sauber vermitteln, dass BSS hier nicht einfach Produkte zeigt, sondern passende Kassensysteme beratungsstark einordnet."
-        />
+            <h1 className="mt-6 max-w-3xl text-4xl font-bold leading-tight tracking-[-0.03em] text-[#071832] sm:text-5xl md:text-6xl">
+              Kassensysteme, die wirklich zu Deinem Betrieb passen.
+            </h1>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          <InfoCard
-            title="Klarer Einstieg"
-            text="Interessenten sollen schnell verstehen, dass es um Beratung und die passende Richtung geht."
-          />
-          <InfoCard
-            title="Nicht nur Technik"
-            text="Neben dem System selbst sollen Einrichtung, Betreuung und der spätere Betrieb mitgedacht werden."
-          />
-          <InfoCard
-            title="Saubere Business-Wirkung"
-            text="Die Seite wirkt dadurch strukturierter, vertrauenswürdiger und professioneller als eine simple Produktliste."
-          />
-        </div>
-      </div>
-    </section>
-  );
-}
+            <p className="mt-6 max-w-2xl text-base leading-8 text-[#5B6672] sm:text-lg">
+              Ob Einzelhandel, Gastronomie, Beauty, mobiler Verkauf oder Dienstleistung:
+              BSS hilft Dir bei Auswahl, Einrichtung und Support eines passenden
+              Kassensystems.
+            </p>
 
-function AreasSection() {
-  return (
-    <section className="border-b border-[#E7EDF3] bg-[#F3F6F9]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Leistungsbereiche"
-          title="Typische Themen rund um Kassensysteme"
-          text="Diese Bereiche sind als saubere Startstruktur gedacht und lassen sich später leicht erweitern oder zentral pflegen."
-        />
-
-        <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {POS_AREAS.map((area) => (
-            <article
-              key={area.title}
-              className="overflow-hidden rounded-[28px] border border-[#D6DEE6] bg-white shadow-[0_15px_40px_rgba(7,24,50,0.04)]"
-            >
-              <div className="relative aspect-[16/10]">
-                <Image
-                  src={area.image}
-                  alt={area.title}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-
-              <div className="p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <h2 className="text-xl font-semibold text-[#071832]">
-                    {area.title}
-                  </h2>
-
-                  {area.badge ? (
-                    <span className="rounded-full border border-[#E7C0BC] bg-[#FFF4F3] px-3 py-1 text-xs font-semibold text-[#AF1B14]">
-                      {area.badge}
-                    </span>
-                  ) : null}
-                </div>
-
-                <p className="mt-4 text-sm leading-7 text-[#5B6672]">
-                  {area.description}
-                </p>
-
-                <ul className="mt-6 grid gap-3">
-                  {area.points.map((point) => (
-                    <li
-                      key={point}
-                      className="rounded-2xl border border-[#D6DEE6] bg-[linear-gradient(180deg,#FFFFFF_0%,#F8FBFD_100%)] px-4 py-3 text-sm text-[#374B64]"
-                    >
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-
-                <a
-                  href={getPrimaryMailtoHref(`Anfrage ${area.title}`)}
-                  className="mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-[#071832] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#AF1B14]"
-                >
-                  Bereich anfragen
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ProcessSection() {
-  return (
-    <section className="border-b border-[#E7EDF3] bg-white">
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <div className="rounded-[30px] border border-[#D6DEE6] bg-[linear-gradient(180deg,#FFFFFF_0%,#F6F9FC_100%)] p-8 shadow-[0_18px_45px_rgba(7,24,50,0.05)]">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#5C6E84]">
-            Ablauf
-          </p>
-          <h2 className="mt-4 text-3xl font-semibold tracking-[-0.02em] text-[#071832]">
-            So kann der Beratungsweg aussehen
-          </h2>
-
-          <div className="mt-8 grid gap-4">
-            {POS_STEPS.map((step) => (
-              <div
-                key={step.step}
-                className="rounded-2xl border border-[#D6DEE6] bg-white px-4 py-4"
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <a
+                href="#kassenbedarf"
+                className="inline-flex items-center justify-center rounded-2xl bg-[#071832] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#AF1B14]"
               >
-                <p className="text-sm font-semibold text-[#AF1B14]">
-                  Schritt {step.step}
-                </p>
-                <p className="mt-2 text-base font-semibold text-[#071832]">
-                  {step.title}
-                </p>
-                <p className="mt-2 text-sm leading-7 text-[#5B6672]">
-                  {step.text}
-                </p>
-              </div>
-            ))}
-          </div>
+                Kassenbedarf prüfen
+              </a>
 
-          <a
-            href={getPrimaryMailtoHref("Anfrage Kassensysteme")}
-            className="mt-8 inline-flex items-center justify-center rounded-2xl bg-[#071832] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#AF1B14]"
-          >
-            Beratung anfragen
-          </a>
-        </div>
+              <a
+                href={getWhatsappHref()}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center rounded-2xl border border-[#D6DEE6] bg-white px-6 py-4 text-sm font-semibold text-[#071832] transition hover:border-[#AF1B14] hover:text-[#AF1B14]"
+              >
+                Per WhatsApp anfragen
+              </a>
+            </div>
 
-        <div className="overflow-hidden rounded-[30px] border border-[#D6DEE6] bg-[#071832] shadow-[0_18px_45px_rgba(7,24,50,0.10)]">
-          <div className="relative aspect-[16/10]">
-            <Image
-              src="/images/site/kassensysteme.png"
-              alt="BSS Kassensysteme Beratung"
-              fill
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,24,50,0.16)_0%,rgba(7,24,50,0.7)_100%)]" />
-          </div>
-
-          <div className="p-8 text-white">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#9DB1C9]">
-              Zukunft
-            </p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.02em]">
-              Später leicht mit Admin und Kundenbereich verknüpfbar
-            </h2>
-            <p className="mt-4 text-sm leading-7 text-[#D6E0EB]">
-              Diese Struktur ist bewusst so aufgebaut, dass wir später Inhalte,
-              Systemarten, Links oder Formulare sauber aus einem Adminbereich
-              pflegen können.
-            </p>
-
-            <div className="mt-8 grid gap-4">
+            <div className="mt-10 grid gap-3 sm:grid-cols-2">
               {[
-                "Beratungsbereiche später zentral pflegbar",
-                "Formulare und Inhalte leicht erweiterbar",
-                "Direkte Anbindung an Kundenprozesse möglich",
-                "Sauberer als eine starre Builder-Seite",
+                "Klassische & digitale Kassensysteme",
+                "Beratung vor der Auswahl",
+                "Einrichtung & Support möglich",
+                "Für Handel, Gastro, Beauty & mobile Betriebe",
               ].map((item) => (
                 <div
                   key={item}
-                  className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm"
+                  className="rounded-2xl border border-[#D6DEE6] bg-white/90 px-4 py-3 text-sm font-medium text-[#374B64]"
                 >
                   {item}
                 </div>
               ))}
             </div>
+          </div>
 
-            <div className="mt-8">
-              <Link
-                href="/kundenbereich"
-                className="inline-flex items-center justify-center rounded-2xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/15"
-              >
-                Zum Kundenbereich
-              </Link>
+          <div className="relative z-10">
+            <div className="overflow-hidden rounded-[34px] border border-[#D6DEE6] bg-white p-3 shadow-[0_25px_60px_rgba(7,24,50,0.08)]">
+              <div className="relative flex min-h-[380px] items-center justify-center overflow-hidden rounded-[28px] bg-[#071832] p-8 text-center text-white">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(175,27,20,0.34),transparent_34%),radial-gradient(circle_at_80%_70%,rgba(255,255,255,0.16),transparent_30%)]" />
+
+                <div className="relative z-10">
+                  <p className="text-6xl font-black tracking-tight sm:text-7xl">
+                    POS
+                  </p>
+                  <p className="mt-4 text-2xl font-semibold">
+                    Kasse · Beratung · Support
+                  </p>
+                  <p className="mx-auto mt-5 max-w-md text-sm leading-7 text-white/75">
+                    Bedarf klären, passende Richtung finden und danach gezielt beraten lassen.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
+      </section>
 
-function ContactSection() {
-  return (
-    <section className="bg-[#F3F6F9]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Kontakt"
-          title="Kassensysteme direkt anfragen"
-          text="Wenn Du ein passendes Kassensystem suchst oder Beratung brauchst, kannst Du direkt den schnellsten Weg wählen."
-        />
+      {brands.length > 0 ? (
+        <section className="border-b border-[#E7EDF3] bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <div className="mb-8">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#5C6E84]">
+                Marken & Lösungen
+              </p>
+              <h2 className="mt-3 text-3xl font-black tracking-[-0.03em] text-[#071832]">
+                Kassenlösungen und Partner, mit denen wir arbeiten.
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-7 text-[#5B6672]">
+                BSS berät und unterstützt rund um passende Lösungen, unter anderem aus
+                dem Umfeld dieser Anbieter.
+              </p>
+            </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          <ContactCard
-            title="Telefon"
-            value={SITE_CONFIG.contact.phoneDisplay}
-            href={getPhoneHref()}
-          />
-          <ContactCard
-            title="WhatsApp"
-            value="Direkt schreiben"
-            href={getWhatsappHref()}
-            external
-          />
-          <ContactCard
-            title="E-Mail"
-            value={SITE_CONFIG.contact.email}
-            href={getPrimaryMailtoHref("Anfrage Kassensysteme")}
-          />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {brands.map((brand) => {
+                const isMultiData =
+                  brand.name.trim().toLowerCase() === "multi data";
+
+                return (
+                  <div
+                    key={brand.id}
+                    className="rounded-[24px] border border-[#D6DEE6] bg-[#F8FBFD] p-6 shadow-[0_18px_45px_rgba(7,24,50,0.04)]"
+                  >
+                    {brand.logo_url ? (
+                      <img
+                        src={brand.logo_url}
+                        alt={brand.name}
+                        className="mb-5 h-14 w-full object-contain object-left"
+                        style={
+                          isMultiData
+                            ? {
+                                filter:
+                                  "drop-shadow(0 0 0.35px rgba(7,24,50,0.95)) drop-shadow(0 0 0.8px rgba(7,24,50,0.45))",
+                              }
+                            : undefined
+                        }
+                      />
+                    ) : (
+                      <p className="text-2xl font-black tracking-tight text-[#071832]">
+                        {brand.name}
+                      </p>
+                    )}
+
+                    {brand.description ? (
+                      <p className="mt-4 text-sm leading-6 text-[#5B6672]">
+                        {brand.description}
+                      </p>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="border-b border-[#E7EDF3] bg-[#F3F6F9]">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mb-10">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#5C6E84]">
+              Erst einordnen, dann entscheiden
+            </p>
+            <h2 className="mt-3 max-w-4xl text-3xl font-black tracking-[-0.03em] text-[#071832] sm:text-4xl">
+              Eine Kasse muss zu Deinem Betrieb passen – nicht umgekehrt.
+            </h2>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            {[
+              {
+                title: "Branche zählt",
+                text: "Einzelhandel, Gastronomie, Beauty und mobile Betriebe haben unterschiedliche Anforderungen.",
+              },
+              {
+                title: "Abläufe zählen",
+                text: "Tischverwaltung, Warenbestand, Kartenzahlung, Bondruck oder mobile Nutzung verändern die passende Lösung.",
+              },
+              {
+                title: "Support zählt",
+                text: "Einrichtung, Schulung und schnelle Hilfe sind oft wichtiger als nur der Gerätepreis.",
+              },
+              {
+                title: "Zukunft zählt",
+                text: "Ein Kassensystem sollte heute funktionieren und später mitwachsen können.",
+              },
+            ].map((card) => (
+              <div
+                key={card.title}
+                className="rounded-[28px] border border-[#D6DEE6] bg-white p-6 shadow-[0_18px_45px_rgba(7,24,50,0.04)]"
+              >
+                <div className="h-1.5 w-14 rounded-full bg-[#AF1B14]" />
+                <h3 className="mt-5 text-xl font-black text-[#071832]">
+                  {card.title}
+                </h3>
+                <p className="mt-3 text-sm leading-7 text-[#5B6672]">
+                  {card.text}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
+      </section>
+
+      <div id="kassenbedarf" className="scroll-mt-28">
+        <CashRegisterInquiryForm systemTypes={systemTypes} />
       </div>
-    </section>
-  );
-}
 
-function SectionHeading({
-  eyebrow,
-  title,
-  text,
-}: {
-  eyebrow: string;
-  title: string;
-  text: string;
-}) {
-  return (
-    <div className="max-w-3xl">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#5C6E84]">
-        {eyebrow}
-      </p>
-      <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-[#071832] sm:text-4xl">
-        {title}
-      </h2>
-      <p className="mt-4 text-sm leading-7 text-[#5B6672] sm:text-base">
-        {text}
-      </p>
-    </div>
-  );
-}
+      <section className="border-b border-[#E7EDF3] bg-[#F3F6F9]">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="overflow-hidden rounded-[32px] border border-[#D6DEE6] bg-[#071832]">
+            <div className="grid gap-0 lg:grid-cols-[0.9fr_1.1fr]">
+              <div className="p-8 text-white sm:p-10">
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#B8C8D9]">
+                  Beratung
+                </p>
+                <h2 className="mt-4 text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">
+                  So läuft die Beratung ab.
+                </h2>
+                <p className="mt-4 max-w-2xl text-sm leading-7 text-[#DCE5F1] sm:text-base">
+                  Die Anfrage ist keine Bestellung. BSS prüft Deine Angaben und meldet
+                  sich mit einer passenden Einschätzung.
+                </p>
+              </div>
 
-function InfoCard({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="rounded-[24px] border border-[#D6DEE6] bg-[linear-gradient(180deg,#FFFFFF_0%,#F8FBFD_100%)] p-6">
-      <div className="h-1.5 w-14 rounded-full bg-[#AF1B14]" />
-      <h3 className="mt-5 text-xl font-semibold text-[#071832]">{title}</h3>
-      <p className="mt-3 text-sm leading-7 text-[#5B6672]">{text}</p>
-    </div>
+              <div className="grid gap-4 bg-white/5 p-8 sm:p-10">
+                {[
+                  ["1", "Du beschreibst Deinen Bedarf"],
+                  ["2", "BSS prüft passende Möglichkeiten"],
+                  ["3", "Du bekommst Rückfragen, Einschätzung oder Empfehlung"],
+                  ["4", "Einrichtung & Support können abgestimmt werden"],
+                ].map(([number, text]) => (
+                  <div
+                    key={number}
+                    className="flex gap-4 rounded-[22px] border border-white/10 bg-white/10 p-5 text-white"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-sm font-black text-[#071832]">
+                      {number}
+                    </div>
+                    <p className="self-center text-sm font-semibold leading-6">
+                      {text}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mb-10">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#5C6E84]">
+              Häufige Fragen
+            </p>
+            <h2 className="mt-3 max-w-4xl text-3xl font-black tracking-[-0.03em] text-[#071832] sm:text-4xl">
+              Du musst nicht alles vorher wissen.
+            </h2>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {[
+              [
+                "Muss ich schon wissen, welche Kasse ich brauche?",
+                "Nein. Genau dafür ist die Anfrage da. BSS ordnet Deine Angaben ein und meldet sich mit einer passenden Einschätzung.",
+              ],
+              [
+                "Kann BSS bei bestehenden Kassensystemen helfen?",
+                "Ja. Gib einfach an, welches System vorhanden ist. Dann kann geprüft werden, ob Erweiterung, Wechsel oder Support sinnvoll ist.",
+              ],
+              [
+                "Ist eine Einrichtung vor Ort möglich?",
+                "Ja, je nach Bedarf kann Einrichtung, Schulung und Support abgestimmt werden.",
+              ],
+              [
+                "Bekomme ich sofort ein verbindliches Angebot?",
+                "Die Anfrage dient zuerst zur Einordnung. Danach kann BSS ein passendes Angebot vorbereiten.",
+              ],
+            ].map(([question, answer]) => (
+              <div
+                key={question}
+                className="rounded-[28px] border border-[#D6DEE6] bg-[#F8FBFD] p-6"
+              >
+                <h3 className="text-lg font-black text-[#071832]">{question}</h3>
+                <p className="mt-3 text-sm leading-7 text-[#5B6672]">{answer}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#F3F6F9]">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="overflow-hidden rounded-[32px] border border-[#D6DEE6] bg-white">
+            <div className="grid gap-0 lg:grid-cols-[1.05fr_0.95fr]">
+              <div className="p-8 sm:p-10">
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#AF1B14]">
+                  Unsicher?
+                </p>
+                <h2 className="mt-4 text-3xl font-black tracking-[-0.02em] text-[#071832] sm:text-4xl">
+                  Genau dafür ist die Anfrage da.
+                </h2>
+                <p className="mt-4 max-w-2xl text-sm leading-7 text-[#5B6672] sm:text-base">
+                  Beantworte ein paar Fragen und BSS meldet sich mit einer passenden
+                  Einschätzung für Dein Kassensystem.
+                </p>
+
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <a
+                    href="#kassenbedarf"
+                    className="inline-flex items-center justify-center rounded-2xl bg-[#071832] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#AF1B14]"
+                  >
+                    Kassenbedarf prüfen
+                  </a>
+
+                  <a
+                    href={getWhatsappHref()}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center rounded-2xl border border-[#D6DEE6] bg-white px-5 py-3 text-sm font-semibold text-[#071832] transition hover:border-[#AF1B14] hover:text-[#AF1B14]"
+                  >
+                    Per WhatsApp anfragen
+                  </a>
+                </div>
+              </div>
+
+              <div className="grid gap-4 bg-[#071832] p-8 sm:p-10">
+                <ContactCard
+                  title="Telefon"
+                  value={SITE_CONFIG.contact.phoneDisplay}
+                  href={getPhoneHref()}
+                />
+                <ContactCard
+                  title="WhatsApp"
+                  value="Direkt schreiben"
+                  href={getWhatsappHref()}
+                  external
+                />
+                <ContactCard
+                  title="E-Mail"
+                  value={SITE_CONFIG.contact.email}
+                  href={getPrimaryMailtoHref()}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
 
@@ -373,31 +458,26 @@ function ContactCard({
   external?: boolean;
 }) {
   const className =
-    "rounded-[24px] border border-[#D6DEE6] bg-[linear-gradient(180deg,#FFFFFF_0%,#F8FBFD_100%)] p-6 transition hover:-translate-y-1 hover:border-[#374B64]";
+    "rounded-[22px] border border-white/10 bg-white/10 p-5 text-white transition hover:bg-white/15";
 
   if (external) {
     return (
       <a href={href} target="_blank" rel="noreferrer" className={className}>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#5C6E84]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B8C8D9]">
           {title}
         </p>
-        <p className="mt-4 text-2xl font-semibold text-[#071832]">{value}</p>
-        <p className="mt-4 text-sm font-semibold text-[#AF1B14]">
-          Jetzt öffnen
-        </p>
+        <p className="mt-3 text-xl font-semibold">{value}</p>
       </a>
     );
   }
 
   return (
     <a href={href} className={className}>
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#5C6E84]">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B8C8D9]">
         {title}
       </p>
-      <p className="mt-4 text-2xl font-semibold text-[#071832]">{value}</p>
-      <p className="mt-4 text-sm font-semibold text-[#AF1B14]">
-        Jetzt kontaktieren
-      </p>
+      <p className="mt-3 text-xl font-semibold">{value}</p>
     </a>
   );
 }
+

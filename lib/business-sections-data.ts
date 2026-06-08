@@ -205,3 +205,4 @@ export const POS_STEPS: ProcessStep[] = [
     text: "Danach kann sauber abgestimmt werden, welches System, welcher Ablauf und welche Umsetzung passt.",
   },
 ];
+

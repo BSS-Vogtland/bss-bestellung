@@ -21,7 +21,7 @@ export const SITE_CONFIG = {
     phoneSecondaryDisplay: "03765 / 69808",
     phoneSecondaryNumber: "49376569808",
     faxDisplay: "03765 / 392146",
-    email: "bueroschwalmundstaffe@web.de",
+    email: "kontakt@bss-vogtland.de",
   },
 
   legal: {
@@ -36,11 +36,11 @@ export const SITE_CONFIG = {
   },
 
   requests: {
-    individualOrderRecipient: "bueroschwalmundstaffe@web.de",
+    individualOrderRecipient: "kontakt@bss-vogtland.de",
   },
 
   privacy: {
-    dataProtectionContact: "bueroschwalmundstaffe@web.de",
+    dataProtectionContact: "kontakt@bss-vogtland.de",
     hostingProvider: "Vercel Inc.",
     databaseProvider: "Supabase",
     aiProvider: "OpenAI",
@@ -74,3 +74,4 @@ export function getPrimaryMailtoHref(subject?: string) {
 export function getFullAddressLine() {
   return `${SITE_CONFIG.address.street}, ${SITE_CONFIG.address.postalCode} ${SITE_CONFIG.address.city}, ${SITE_CONFIG.address.country}`;
 }
+

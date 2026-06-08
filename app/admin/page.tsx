@@ -24,6 +24,62 @@ type ClassicOrderDashboardRow = {
   created_at: string;
 };
 
+type TechInquiryDashboardRow = {
+  id: string;
+  inquiry_number: string | null;
+  company_name: string | null;
+  contact_name: string;
+  status: string;
+  created_at: string;
+};
+
+type TechProductDashboardRow = {
+  id: string;
+  title: string;
+  availability_status: string;
+  is_active: boolean;
+};
+
+type CashRegisterInquiryDashboardRow = {
+  id: string;
+  inquiry_number: string | null;
+  company_name: string | null;
+  contact_name: string;
+  selected_system_type: string | null;
+  industry: string | null;
+  status: string;
+  created_at: string;
+};
+
+type CashRegisterBrandDashboardRow = {
+  id: string;
+  name: string;
+  is_active: boolean;
+};
+
+type CashRegisterSystemTypeDashboardRow = {
+  id: string;
+  title: string;
+  is_active: boolean;
+};
+
+type TechnicianServiceRequestDashboardRow = {
+  id: string;
+  request_number: string | null;
+  company_name: string | null;
+  contact_name: string;
+  selected_topic: string | null;
+  urgency: string | null;
+  status: string;
+  created_at: string;
+};
+
+type TechnicianServiceTopicDashboardRow = {
+  id: string;
+  title: string;
+  is_active: boolean;
+};
+
 function getSupabaseAdminClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -62,17 +118,50 @@ function statusLabel(status: string) {
 
 function statusClass(status: string) {
   if (status === "new") return "bg-[#071832] text-white";
-  if (status === "in_progress") return "bg-blue-50 text-blue-700 ring-1 ring-blue-100";
-  if (status === "exported") return "bg-purple-50 text-purple-700 ring-1 ring-purple-100";
-  if (status === "done") return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100";
-  if (status === "archived") return "bg-slate-100 text-slate-600 ring-1 ring-slate-200";
+  if (status === "in_progress") {
+    return "bg-blue-50 text-blue-700 ring-1 ring-blue-100";
+  }
+  if (status === "exported") {
+    return "bg-purple-50 text-purple-700 ring-1 ring-purple-100";
+  }
+  if (status === "done") {
+    return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100";
+  }
+  if (status === "archived") {
+    return "bg-slate-100 text-slate-600 ring-1 ring-slate-200";
+  }
   return "bg-slate-100 text-slate-700 ring-1 ring-slate-200";
+}
+
+function urgencyClass(value: string | null) {
+  const normalized = (value || "").toLowerCase();
+
+  if (normalized.includes("ausfall") || normalized.includes("betrieb steht")) {
+    return "bg-red-50 text-red-700 ring-1 ring-red-100";
+  }
+
+  if (normalized.includes("dringend")) {
+    return "bg-amber-50 text-amber-700 ring-1 ring-amber-100";
+  }
+
+  if (normalized.includes("zeitnah")) {
+    return "bg-blue-50 text-blue-700 ring-1 ring-blue-100";
+  }
+
+  return "bg-slate-100 text-slate-600 ring-1 ring-slate-200";
 }
 
 async function getDashboardData() {
   const fallback = {
     requests: [] as DashboardRequest[],
     classicOrders: [] as ClassicOrderDashboardRow[],
+    techInquiries: [] as TechInquiryDashboardRow[],
+    techProducts: [] as TechProductDashboardRow[],
+    cashRegisterInquiries: [] as CashRegisterInquiryDashboardRow[],
+    cashRegisterBrands: [] as CashRegisterBrandDashboardRow[],
+    cashRegisterSystemTypes: [] as CashRegisterSystemTypeDashboardRow[],
+    technicianServiceRequests: [] as TechnicianServiceRequestDashboardRow[],
+    technicianServiceTopics: [] as TechnicianServiceTopicDashboardRow[],
     error: null as string | null,
   };
 
@@ -86,48 +175,175 @@ async function getDashboardData() {
     };
   }
 
-  const { data: requestsData, error: requestsError } = await supabaseAdmin
-    .from("individual_requests")
-    .select("id, contact_name, company_name, category, urgency, status, mail_error, created_at")
-    .order("created_at", { ascending: false })
-    .limit(300);
+  const [
+    { data: requestsData, error: requestsError },
+    { data: classicOrdersData, error: classicOrdersError },
+    { data: techInquiriesData, error: techInquiriesError },
+    { data: techProductsData, error: techProductsError },
+    { data: cashRegisterInquiriesData, error: cashRegisterInquiriesError },
+    { data: cashRegisterBrandsData, error: cashRegisterBrandsError },
+    { data: cashRegisterSystemTypesData, error: cashRegisterSystemTypesError },
+    { data: technicianServiceRequestsData, error: technicianServiceRequestsError },
+    { data: technicianServiceTopicsData, error: technicianServiceTopicsError },
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("individual_requests")
+      .select(
+        "id, contact_name, company_name, category, urgency, status, mail_error, created_at"
+      )
+      .order("created_at", { ascending: false })
+      .limit(300),
 
-  const { data: classicOrdersData, error: classicOrdersError } = await supabaseAdmin
-    .from("classic_orders")
-    .select("id, order_number, company_name, contact_name, status, export_status, created_at")
-    .order("created_at", { ascending: false })
-    .limit(100);
+    supabaseAdmin
+      .from("classic_orders")
+      .select(
+        "id, order_number, company_name, contact_name, status, export_status, created_at"
+      )
+      .order("created_at", { ascending: false })
+      .limit(100),
 
-  const errors = [requestsError?.message, classicOrdersError?.message]
+    supabaseAdmin
+      .from("tech_inquiries")
+      .select("id, inquiry_number, company_name, contact_name, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100),
+
+    supabaseAdmin
+      .from("tech_products")
+      .select("id, title, availability_status, is_active")
+      .order("sort_order", { ascending: true })
+      .limit(200),
+
+    supabaseAdmin
+      .from("cash_register_inquiries")
+      .select(
+        "id, inquiry_number, company_name, contact_name, selected_system_type, industry, status, created_at"
+      )
+      .order("created_at", { ascending: false })
+      .limit(100),
+
+    supabaseAdmin
+      .from("cash_register_brands")
+      .select("id, name, is_active")
+      .order("sort_order", { ascending: true })
+      .limit(100),
+
+    supabaseAdmin
+      .from("cash_register_system_types")
+      .select("id, title, is_active")
+      .order("sort_order", { ascending: true })
+      .limit(100),
+
+    supabaseAdmin
+      .from("technician_service_requests")
+      .select(
+        "id, request_number, company_name, contact_name, selected_topic, urgency, status, created_at"
+      )
+      .order("created_at", { ascending: false })
+      .limit(100),
+
+    supabaseAdmin
+      .from("technician_service_topics")
+      .select("id, title, is_active")
+      .order("sort_order", { ascending: true })
+      .limit(100),
+  ]);
+
+  const errors = [
+    requestsError?.message,
+    classicOrdersError?.message,
+    techInquiriesError?.message,
+    techProductsError?.message,
+    cashRegisterInquiriesError?.message,
+    cashRegisterBrandsError?.message,
+    cashRegisterSystemTypesError?.message,
+    technicianServiceRequestsError?.message,
+    technicianServiceTopicsError?.message,
+  ]
     .filter(Boolean)
     .join(" | ");
 
   return {
     requests: (requestsData ?? []) as DashboardRequest[],
     classicOrders: (classicOrdersData ?? []) as ClassicOrderDashboardRow[],
+    techInquiries: (techInquiriesData ?? []) as TechInquiryDashboardRow[],
+    techProducts: (techProductsData ?? []) as TechProductDashboardRow[],
+    cashRegisterInquiries:
+      (cashRegisterInquiriesData ?? []) as CashRegisterInquiryDashboardRow[],
+    cashRegisterBrands:
+      (cashRegisterBrandsData ?? []) as CashRegisterBrandDashboardRow[],
+    cashRegisterSystemTypes:
+      (cashRegisterSystemTypesData ?? []) as CashRegisterSystemTypeDashboardRow[],
+    technicianServiceRequests:
+      (technicianServiceRequestsData ?? []) as TechnicianServiceRequestDashboardRow[],
+    technicianServiceTopics:
+      (technicianServiceTopicsData ?? []) as TechnicianServiceTopicDashboardRow[],
     error: errors || null,
   };
 }
 
 export default async function AdminPage() {
-  const { requests, classicOrders, error } = await getDashboardData();
+  const {
+    requests,
+    classicOrders,
+    techInquiries,
+    techProducts,
+    cashRegisterInquiries,
+    cashRegisterBrands,
+    cashRegisterSystemTypes,
+    technicianServiceRequests,
+    technicianServiceTopics,
+    error,
+  } = await getDashboardData();
 
   const totalRequests = requests.length;
   const newRequests = requests.filter((request) => request.status === "new").length;
-  const inProgressRequests = requests.filter(
-    (request) => request.status === "in_progress"
-  ).length;
-  const doneRequests = requests.filter((request) => request.status === "done").length;
-  const mailErrors = requests.filter((request) => request.mail_error).length;
 
-  const newClassicOrders = classicOrders.filter((order) => order.status === "new").length;
-  const openClassicOrders = classicOrders.filter((order) =>
-    ["new", "in_progress"].includes(order.status)
+  const newClassicOrders = classicOrders.filter(
+    (order) => order.status === "new"
   ).length;
   const notExportedClassicOrders = classicOrders.filter(
     (order) => order.export_status !== "exported"
   ).length;
+
+  const newTechInquiries = techInquiries.filter(
+    (inquiry) => inquiry.status === "new"
+  ).length;
+  const availableTechProducts = techProducts.filter(
+    (product) => product.is_active && product.availability_status === "available"
+  ).length;
+
+  const newCashRegisterInquiries = cashRegisterInquiries.filter(
+    (inquiry) => inquiry.status === "new"
+  ).length;
+  const openCashRegisterInquiries = cashRegisterInquiries.filter((inquiry) =>
+    ["new", "in_progress"].includes(inquiry.status)
+  ).length;
+  const activeCashRegisterBrands = cashRegisterBrands.filter(
+    (brand) => brand.is_active
+  ).length;
+  const activeCashRegisterSystemTypes = cashRegisterSystemTypes.filter(
+    (systemType) => systemType.is_active
+  ).length;
+
+  const newTechnicianRequests = technicianServiceRequests.filter(
+    (request) => request.status === "new"
+  ).length;
+  const openTechnicianRequests = technicianServiceRequests.filter((request) =>
+    ["new", "in_progress"].includes(request.status)
+  ).length;
+  const urgentTechnicianRequests = technicianServiceRequests.filter((request) => {
+    const normalized = (request.urgency || "").toLowerCase();
+    return normalized.includes("dringend") || normalized.includes("ausfall");
+  }).length;
+  const activeTechnicianTopics = technicianServiceTopics.filter(
+    (topic) => topic.is_active
+  ).length;
+
   const latestClassicOrders = classicOrders.slice(0, 4);
+  const latestTechInquiries = techInquiries.slice(0, 4);
+  const latestCashRegisterInquiries = cashRegisterInquiries.slice(0, 4);
+  const latestTechnicianRequests = technicianServiceRequests.slice(0, 4);
   const latestRequests = requests.slice(0, 5);
 
   const statCards = [
@@ -135,22 +351,15 @@ export default async function AdminPage() {
       label: "Neue Anfragen",
       value: newRequests,
       href: "/admin/anfragen?filter=new",
-      description: "noch nicht bearbeitet",
+      description: "individuell",
       className: "border-slate-200 bg-white text-[#071832]",
     },
     {
       label: "Klassiker neu",
       value: newClassicOrders,
       href: "/admin/klassiker-bestellungen",
-      description: "neue Sammelanfragen",
+      description: "Sammelanfragen",
       className: "border-red-100 bg-red-50 text-red-800",
-    },
-    {
-      label: "Klassiker offen",
-      value: openClassicOrders,
-      href: "/admin/klassiker-bestellungen",
-      description: "offen / in Bearbeitung",
-      className: "border-blue-100 bg-blue-50 text-blue-800",
     },
     {
       label: "Nicht exportiert",
@@ -158,6 +367,41 @@ export default async function AdminPage() {
       href: "/admin/klassiker-bestellungen",
       description: "für Warenwirtschaft",
       className: "border-amber-100 bg-amber-50 text-amber-800",
+    },
+    {
+      label: "Technik neu",
+      value: newTechInquiries,
+      href: "/admin/technik-anfragen",
+      description: "neue Technik-Anfragen",
+      className: "border-blue-100 bg-blue-50 text-blue-800",
+    },
+    {
+      label: "Kassen neu",
+      value: newCashRegisterInquiries,
+      href: "/admin/kassen-anfragen",
+      description: "neue Kassen-Anfragen",
+      className: "border-purple-100 bg-purple-50 text-purple-800",
+    },
+    {
+      label: "Techniker neu",
+      value: newTechnicianRequests,
+      href: "/admin/techniker-anfragen",
+      description: "neue Service-Anfragen",
+      className: "border-orange-100 bg-orange-50 text-orange-800",
+    },
+    {
+      label: "Techniker dringend",
+      value: urgentTechnicianRequests,
+      href: "/admin/techniker-anfragen",
+      description: "dringend / Ausfall",
+      className: "border-red-100 bg-red-50 text-red-800",
+    },
+    {
+      label: "Kassen offen",
+      value: openCashRegisterInquiries,
+      href: "/admin/kassen-anfragen",
+      description: "offen / in Bearbeitung",
+      className: "border-indigo-100 bg-indigo-50 text-indigo-800",
     },
   ];
 
@@ -181,7 +425,7 @@ export default async function AdminPage() {
     {
       title: "Klassiker verwalten",
       description:
-        "Klassiker-Produkte, Bilder, Eigenschaften und Preisstaffeln für die öffentliche Seite pflegen.",
+        "Klassiker-Produkte, Bilder, Eigenschaften, Preisstaffeln und WaWi-Exportdaten pflegen.",
       href: "/admin/klassiker",
       badge: "Produkte",
       buttonLabel: "Klassiker öffnen",
@@ -191,8 +435,56 @@ export default async function AdminPage() {
       description:
         "Sammelanfragen aus dem Klassiker-Bereich prüfen, Status setzen und CSV für Warenwirtschaft exportieren.",
       href: "/admin/klassiker-bestellungen",
-      badge: "Wawi-Export",
+      badge: "WaWi-Export",
       buttonLabel: "Bestellungen öffnen",
+    },
+    {
+      title: "Technik verwalten",
+      description:
+        "Technikprodukte, Preise, Bilder, Ausstattung, Verfügbarkeit und Zusatzleistungen pflegen.",
+      href: "/admin/technik",
+      badge: "Technik",
+      buttonLabel: "Technik öffnen",
+    },
+    {
+      title: "Technik-Anfragen",
+      description:
+        "Gesammelte Technik-Anfragen prüfen, Status setzen, Notizen speichern, archivieren oder löschen.",
+      href: "/admin/technik-anfragen",
+      badge: "Anfragen",
+      buttonLabel: "Technik-Anfragen öffnen",
+    },
+    {
+      title: "Kassensysteme verwalten",
+      description:
+        "Kassenmarken, Logos, Kassenarten, Highlights und öffentliche Inhalte für die Kassensysteme-Seite pflegen.",
+      href: "/admin/kassensysteme",
+      badge: "Kassen",
+      buttonLabel: "Kassensysteme öffnen",
+    },
+    {
+      title: "Kassen-Anfragen",
+      description:
+        "Strukturierte Kassensystem-Anfragen aus dem geführten Fragebogen prüfen und bearbeiten.",
+      href: "/admin/kassen-anfragen",
+      badge: "Beratung",
+      buttonLabel: "Kassen-Anfragen öffnen",
+    },
+    {
+      title: "Techniker-Service verwalten",
+      description:
+        "Service-Themen, Beispiele, Sortierung und Sichtbarkeit für die Techniker-Service-Seite pflegen.",
+      href: "/admin/techniker-service",
+      badge: "Service",
+      buttonLabel: "Techniker-Service öffnen",
+    },
+    {
+      title: "Techniker-Anfragen",
+      description:
+        "Service-Anfragen inklusive Gerätedaten, Problembeschreibung, Dringlichkeit und Uploads bearbeiten.",
+      href: "/admin/techniker-anfragen",
+      badge: "Support",
+      buttonLabel: "Techniker-Anfragen öffnen",
     },
     {
       title: "Alle Anfragen",
@@ -201,14 +493,6 @@ export default async function AdminPage() {
       href: "/admin/anfragen",
       badge: "Backend",
       buttonLabel: "Anfragen öffnen",
-    },
-    {
-      title: "Neue Anfragen",
-      description:
-        "Direkt zu den noch unbearbeiteten Anfragen springen und diese abarbeiten.",
-      href: "/admin/anfragen?filter=new",
-      badge: "Filter",
-      buttonLabel: "Neue öffnen",
     },
     {
       title: "Öffentliche Website prüfen",
@@ -236,9 +520,10 @@ export default async function AdminPage() {
               </h1>
 
               <p className="mt-4 max-w-2xl text-base leading-7 text-blue-100">
-                Hier steuerst Du die neue BSS-Bestellung.de-Website. Aktuell verwaltest
-                Du Website-Inhalte, Partner, Klassiker-Produkte, Klassiker-Bestellungen,
-                Kundenanfragen, Status, Notizen und Exportvorbereitung.
+                Hier steuerst Du die neue BSS-Bestellung.de-Website. Aktuell
+                verwaltest Du Inhalte, Partner, Klassiker, Technikprodukte,
+                Kassensysteme, Techniker-Service, Kundenanfragen, Status, Notizen
+                und Exportvorbereitung.
               </p>
 
               {error ? (
@@ -267,9 +552,27 @@ export default async function AdminPage() {
                 </div>
 
                 <div className="rounded-2xl bg-white/10 px-4 py-3">
-                  <p className="text-sm font-black">Admin geschützt</p>
+                  <p className="text-4xl font-black">{techInquiries.length}</p>
                   <p className="mt-1 text-xs leading-5 text-blue-100">
-                    Der Bereich ist über Basic Auth abgesichert.
+                    Technik-Anfragen insgesamt
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-white/10 px-4 py-3">
+                  <p className="text-4xl font-black">
+                    {cashRegisterInquiries.length}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-blue-100">
+                    Kassen-Anfragen insgesamt
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-white/10 px-4 py-3">
+                  <p className="text-4xl font-black">
+                    {technicianServiceRequests.length}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-blue-100">
+                    Techniker-Anfragen insgesamt
                   </p>
                 </div>
               </div>
@@ -290,17 +593,24 @@ export default async function AdminPage() {
 
             <div className="flex flex-wrap gap-2">
               <Link
-                href="/admin/klassiker-bestellungen"
+                href="/admin/techniker-anfragen"
                 className="rounded-full bg-[#AF1B14] px-5 py-3 text-sm font-black text-white transition hover:bg-[#90140F]"
               >
-                Klassiker-Bestellungen
+                Techniker-Anfragen
               </Link>
 
               <Link
-                href="/admin/anfragen"
+                href="/admin/kassen-anfragen"
                 className="rounded-full bg-[#071832] px-5 py-3 text-sm font-black text-white transition hover:bg-[#10274D]"
               >
-                Alle Anfragen öffnen
+                Kassen-Anfragen
+              </Link>
+
+              <Link
+                href="/admin/technik-anfragen"
+                className="rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-black text-[#071832] transition hover:bg-slate-50"
+              >
+                Technik-Anfragen
               </Link>
             </div>
           </div>
@@ -367,66 +677,344 @@ export default async function AdminPage() {
             </div>
           </div>
 
+          <div className="grid gap-6">
+            <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="mb-5 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
+                    Techniker-Service
+                  </p>
+                  <h2 className="mt-1 text-2xl font-black text-[#071832]">
+                    Letzte Techniker-Anfragen
+                  </h2>
+                </div>
+
+                <Link
+                  href="/admin/techniker-anfragen"
+                  className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-black text-[#071832] transition hover:bg-slate-50"
+                >
+                  Alle
+                </Link>
+              </div>
+
+              {latestTechnicianRequests.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-[#F8FBFD] p-5 text-sm text-slate-600">
+                  Noch keine Techniker-Anfragen vorhanden.
+                </div>
+              ) : (
+                <div className="grid gap-3">
+                  {latestTechnicianRequests.map((request) => (
+                    <Link
+                      key={request.id}
+                      href="/admin/techniker-anfragen"
+                      className="rounded-2xl border border-slate-200 bg-[#F8FBFD] p-4 transition hover:border-[#AF1B14] hover:bg-white"
+                    >
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-black ${statusClass(
+                            request.status
+                          )}`}
+                        >
+                          {statusLabel(request.status)}
+                        </span>
+
+                        {request.urgency ? (
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-black ${urgencyClass(
+                              request.urgency
+                            )}`}
+                          >
+                            {request.urgency}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <p className="font-black text-[#071832]">
+                        {request.request_number || "Ohne Nummer"} ·{" "}
+                        {request.company_name || request.contact_name}
+                      </p>
+
+                      <p className="mt-1 text-sm text-slate-600">
+                        {request.selected_topic || "Techniker-Service-Anfrage"}
+                      </p>
+
+                      <p className="mt-2 text-xs font-semibold text-slate-500">
+                        {formatDate(request.created_at)}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="mb-5 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
+                    Service-Modul
+                  </p>
+                  <h2 className="mt-1 text-2xl font-black text-[#071832]">
+                    Modulstatus
+                  </h2>
+                </div>
+
+                <Link
+                  href="/admin/techniker-service"
+                  className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-black text-[#071832] transition hover:bg-slate-50"
+                >
+                  Verwalten
+                </Link>
+              </div>
+
+              <div className="grid gap-3">
+                <div className="rounded-2xl border border-orange-100 bg-orange-50 p-4">
+                  <p className="text-sm font-black text-orange-800">
+                    Aktive Service-Themen: {activeTechnicianTopics}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-red-100 bg-red-50 p-4">
+                  <p className="text-sm font-black text-red-800">
+                    Dringende Techniker-Anfragen: {urgentTechnicianRequests}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-[#F8FBFD] p-4">
+                  <p className="text-sm font-black text-[#071832]">
+                    Offene Techniker-Anfragen: {openTechnicianRequests}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Pflege erfolgt unter "
+“Techniker-Service“ und "
+“Techniker-Anfragen“.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section className="grid gap-6 xl:grid-cols-2">
           <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-                  Klassiker
+                  Kassensysteme
                 </p>
                 <h2 className="mt-1 text-2xl font-black text-[#071832]">
-                  Letzte Klassiker-Bestellungen
+                  Letzte Kassen-Anfragen
                 </h2>
               </div>
 
               <Link
-                href="/admin/klassiker-bestellungen"
+                href="/admin/kassen-anfragen"
                 className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-black text-[#071832] transition hover:bg-slate-50"
               >
                 Alle
               </Link>
             </div>
 
-            {latestClassicOrders.length === 0 ? (
+            {latestCashRegisterInquiries.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-[#F8FBFD] p-5 text-sm text-slate-600">
-                Noch keine Klassiker-Bestellungen vorhanden.
+                Noch keine Kassen-Anfragen vorhanden.
               </div>
             ) : (
               <div className="grid gap-3">
-                {latestClassicOrders.map((order) => (
+                {latestCashRegisterInquiries.map((inquiry) => (
                   <Link
-                    key={order.id}
-                    href="/admin/klassiker-bestellungen"
+                    key={inquiry.id}
+                    href="/admin/kassen-anfragen"
                     className="rounded-2xl border border-slate-200 bg-[#F8FBFD] p-4 transition hover:border-[#AF1B14] hover:bg-white"
                   >
                     <div className="mb-2 flex flex-wrap items-center gap-2">
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-black ${statusClass(
-                          order.status
+                          inquiry.status
                         )}`}
                       >
-                        {statusLabel(order.status)}
+                        {statusLabel(inquiry.status)}
                       </span>
 
-                      <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-600 ring-1 ring-slate-200">
-                        {order.export_status === "exported"
-                          ? "Exportiert"
-                          : "Nicht exportiert"}
-                      </span>
+                      {inquiry.selected_system_type ? (
+                        <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-600 ring-1 ring-slate-200">
+                          {inquiry.selected_system_type}
+                        </span>
+                      ) : null}
                     </div>
 
                     <p className="font-black text-[#071832]">
-                      {order.order_number || "Ohne Nummer"} ·{" "}
-                      {order.company_name || order.contact_name}
+                      {inquiry.inquiry_number || "Ohne Nummer"} ·{" "}
+                      {inquiry.company_name || inquiry.contact_name}
+                    </p>
+
+                    <p className="mt-1 text-sm text-slate-600">
+                      {inquiry.industry || "Kassensystem-Anfrage"}
                     </p>
 
                     <p className="mt-2 text-xs font-semibold text-slate-500">
-                      {formatDate(order.created_at)}
+                      {formatDate(inquiry.created_at)}
                     </p>
                   </Link>
                 ))}
               </div>
             )}
           </section>
+
+          <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="mb-5 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
+                  Kassenmodul
+                </p>
+                <h2 className="mt-1 text-2xl font-black text-[#071832]">
+                  Modulstatus
+                </h2>
+              </div>
+
+              <Link
+                href="/admin/kassensysteme"
+                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-black text-[#071832] transition hover:bg-slate-50"
+              >
+                Verwalten
+              </Link>
+            </div>
+
+            <div className="grid gap-3">
+              <div className="rounded-2xl border border-purple-100 bg-purple-50 p-4">
+                <p className="text-sm font-black text-purple-800">
+                  Aktive Kassenmarken: {activeCashRegisterBrands}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
+                <p className="text-sm font-black text-indigo-800">
+                  Aktive Kassenarten: {activeCashRegisterSystemTypes}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-[#F8FBFD] p-4">
+                <p className="text-sm font-black text-[#071832]">
+                  Offene Kassen-Anfragen: {openCashRegisterInquiries}
+                </p>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
+                Technik
+              </p>
+              <h2 className="mt-1 text-2xl font-black text-[#071832]">
+                Letzte Technik-Anfragen
+              </h2>
+            </div>
+
+            <Link
+              href="/admin/technik-anfragen"
+              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-black text-[#071832] transition hover:bg-slate-50"
+            >
+              Alle
+            </Link>
+          </div>
+
+          {latestTechInquiries.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-[#F8FBFD] p-5 text-sm text-slate-600">
+              Noch keine Technik-Anfragen vorhanden.
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {latestTechInquiries.map((inquiry) => (
+                <Link
+                  key={inquiry.id}
+                  href="/admin/technik-anfragen"
+                  className="rounded-2xl border border-slate-200 bg-[#F8FBFD] p-4 transition hover:border-[#AF1B14] hover:bg-white"
+                >
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-black ${statusClass(
+                        inquiry.status
+                      )}`}
+                    >
+                      {statusLabel(inquiry.status)}
+                    </span>
+                  </div>
+
+                  <p className="font-black text-[#071832]">
+                    {inquiry.inquiry_number || "Ohne Nummer"} ·{" "}
+                    {inquiry.company_name || inquiry.contact_name}
+                  </p>
+
+                  <p className="mt-2 text-xs font-semibold text-slate-500">
+                    {formatDate(inquiry.created_at)}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
+                Klassiker
+              </p>
+              <h2 className="mt-1 text-2xl font-black text-[#071832]">
+                Letzte Klassiker-Bestellungen
+              </h2>
+            </div>
+
+            <Link
+              href="/admin/klassiker-bestellungen"
+              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-black text-[#071832] transition hover:bg-slate-50"
+            >
+              Alle
+            </Link>
+          </div>
+
+          {latestClassicOrders.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-[#F8FBFD] p-5 text-sm text-slate-600">
+              Noch keine Klassiker-Bestellungen vorhanden.
+            </div>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {latestClassicOrders.map((order) => (
+                <Link
+                  key={order.id}
+                  href="/admin/klassiker-bestellungen"
+                  className="rounded-2xl border border-slate-200 bg-[#F8FBFD] p-4 transition hover:border-[#AF1B14] hover:bg-white"
+                >
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-black ${statusClass(
+                        order.status
+                      )}`}
+                    >
+                      {statusLabel(order.status)}
+                    </span>
+
+                    <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-600 ring-1 ring-slate-200">
+                      {order.export_status === "exported"
+                        ? "Exportiert"
+                        : "Nicht exportiert"}
+                    </span>
+                  </div>
+
+                  <p className="font-black text-[#071832]">
+                    {order.order_number || "Ohne Nummer"} ·{" "}
+                    {order.company_name || order.contact_name}
+                  </p>
+
+                  <p className="mt-2 text-xs font-semibold text-slate-500">
+                    {formatDate(order.created_at)}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm">
@@ -490,57 +1078,8 @@ export default async function AdminPage() {
             </div>
           )}
         </section>
-
-        <section className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-          <div className="mb-5">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-              Später vorbereitet
-            </p>
-            <h2 className="mt-1 text-2xl font-black text-[#071832]">
-              Nächste Backend-Module
-            </h2>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-              Diese Bereiche sind noch nicht aktiv, aber als nächste Ausbaustufen sinnvoll.
-              So bleibt die Struktur von Anfang an sauber und erweiterbar.
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {[
-              {
-                title: "Angebote",
-                description:
-                  "Später aus einer Anfrage direkt ein Angebot erstellen und per Mail versenden.",
-              },
-              {
-                title: "Bestellungen",
-                description:
-                  "Später Kundenbestellungen, Nachkäufe und interne Abwicklung verwalten.",
-              },
-              {
-                title: "Kundenbereich",
-                description:
-                  "Später Kundenkonten, wiederkehrende Bestellungen und Portal-Funktionen anbinden.",
-              },
-            ].map((card) => (
-              <div
-                key={card.title}
-                className="rounded-[1.5rem] border border-dashed border-slate-300 bg-[#F8FBFD] p-5"
-              >
-                <span className="inline-flex rounded-full bg-slate-200 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-slate-600">
-                  geplant
-                </span>
-
-                <h3 className="mt-4 text-lg font-black text-[#071832]">{card.title}</h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  {card.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
       </div>
     </main>
   );
 }
+

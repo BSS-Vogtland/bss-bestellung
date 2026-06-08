@@ -202,7 +202,7 @@ function toNumber(value: number | string | null | undefined, fallback = 0) {
   if (typeof value === "string" && value.trim()) {
     const cleaned = value
       .replace(/\s/g, "")
-      .replace("€", "")
+      .replace("â‚¬", "")
       .replace(",", ".")
       .replace(/[^\d.-]/g, "");
 
@@ -704,7 +704,7 @@ function WawiImportBox({ order }: { order: ClassicOrder }) {
   return (
     <div className="mt-5 rounded-[1.5rem] border border-slate-200 bg-white p-4">
       <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-        WaWi-Übernahme
+        WaWi-Ãœbernahme
       </p>
 
       {imported ? (
@@ -717,7 +717,7 @@ function WawiImportBox({ order }: { order: ClassicOrder }) {
               Interner Auftrag: {importedOrderId || "Nicht gesetzt"}
             </p>
             <p className="mt-1 text-xs text-emerald-700">
-              Übernommen am: {formatDate(order.imported_at)}
+              Ãœbernommen am: {formatDate(order.imported_at)}
             </p>
           </div>
 
@@ -840,7 +840,7 @@ export default async function AdminKlassikerBestellungenPage() {
               Bestellungen prüfen, exportieren und übernehmen
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              WaWi-Übernahme erzeugt nur einen internen Auftrag. Bestand,
+              WaWi-Ãœbernahme erzeugt nur einen internen Auftrag. Bestand,
               Lieferschein und Rechnung bleiben unberührt.
             </p>
           </div>
@@ -1126,7 +1126,8 @@ export default async function AdminKlassikerBestellungenPage() {
                       <p className="rounded-2xl border border-red-100 bg-white px-4 py-3 text-xs leading-5 text-red-700">
                         Löschen entfernt den kompletten Klassiker-Vorgang
                         inklusive Positionen und Exporthistorie dauerhaft. Für
-                        echte Vorgänge besser „Archivieren“ verwenden.
+                        echte Vorgänge besser "
+“Archivieren“ verwenden.
                       </p>
                     </div>
                   </div>
@@ -1139,3 +1140,4 @@ export default async function AdminKlassikerBestellungenPage() {
     </main>
   );
 }
+

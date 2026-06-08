@@ -4,9 +4,9 @@ import Link from "next/link";
 const PRIVACY = {
   controllerName: "BÜROTECHNIK SCHWALM UND STAFFE, Inh.: Heike Leopold",
   controllerAddress: "Zwickauer Str. 167, 08468 Reichenbach, Deutschland",
-  controllerEmail: "bueroschwalmundstaffe@web.de",
+  controllerEmail: "kontakt@bss-vogtland.de",
   controllerPhone: "03765/16175",
-  dataProtectionContact: "bueroschwalmundstaffe@web.de",
+  dataProtectionContact: "kontakt@bss-vogtland.de",
   hostingProvider: "Vercel Inc.",
   databaseProvider: "Supabase",
   aiProvider: "OpenAI",
@@ -342,3 +342,4 @@ function LegalBlock({
     </section>
   );
 }
+

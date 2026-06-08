@@ -267,7 +267,7 @@ function HeroSection({ hero }: { hero: HeroContent }) {
                     Klarer Einstieg
                   </p>
                   <p className="mt-3 text-xl font-semibold sm:text-2xl">
-                    Moderner, wertiger und deutlich sauberer als eine alte Onepage-Struktur
+                    Alles für Büro, Schule und Technik – klar an einem Ort
                   </p>
                 </div>
               </div>
@@ -685,3 +685,4 @@ function ContactCard({
     </a>
   );
 }
+
