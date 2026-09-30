@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { getPrimaryMailtoHref } from "@/lib/site-config";
 
 type WebsiteContentBlock = {
   id?: string;
@@ -161,7 +162,7 @@ function createDefaultContent(sectionKey: string, pageKey: string): Record<strin
       primaryLabel: "Mehr erfahren",
       primaryHref: "/",
       secondaryLabel: "Kontakt aufnehmen",
-      secondaryHref: "mailto:info@bss-vogtland.de",
+      secondaryHref: getPrimaryMailtoHref(),
     };
   }
 

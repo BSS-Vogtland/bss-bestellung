@@ -1,8 +1,8 @@
 export const SITE_CONFIG = {
   brand: {
     name: "BSS-Bestellung.de",
-    legalEntityName: "BÜROTECHNIK SCHWALM UND STAFFE",
-    owner: "Heike Leopold",
+    legalEntityName: "BSS Vogtland",
+    owner: "Marius Röthig",
     legalForm: "Einzelunternehmen",
     tagline: "Alles für Büro & Schule",
     cityRegion: "Reichenbach / Vogtland",
@@ -11,7 +11,7 @@ export const SITE_CONFIG = {
   address: {
     street: "Zwickauer Str. 167",
     postalCode: "08468",
-    city: "Reichenbach",
+    city: "Reichenbach im Vogtland",
     country: "Deutschland",
   },
 
@@ -26,7 +26,7 @@ export const SITE_CONFIG = {
 
   legal: {
     vatId: "DE257963936",
-    responsiblePerson: "Heike Leopold",
+    responsiblePerson: "Marius Röthig",
     disputeNotice:
       "Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
   },

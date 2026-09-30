@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { SITE_CONFIG, getFullAddressLine } from "@/lib/site-config";
 
 const PRIVACY = {
-  controllerName: "BÜROTECHNIK SCHWALM UND STAFFE, Inh.: Heike Leopold",
-  controllerAddress: "Zwickauer Str. 167, 08468 Reichenbach, Deutschland",
-  controllerEmail: "kontakt@bss-vogtland.de",
-  controllerPhone: "03765/16175",
-  dataProtectionContact: "kontakt@bss-vogtland.de",
-  hostingProvider: "Vercel Inc.",
-  databaseProvider: "Supabase",
-  aiProvider: "OpenAI",
-  mailProvider: "IONOS",
+  controllerName: `${SITE_CONFIG.brand.legalEntityName}, Inh.: ${SITE_CONFIG.brand.owner}`,
+  controllerAddress: getFullAddressLine(),
+  controllerEmail: SITE_CONFIG.contact.email,
+  controllerPhone: SITE_CONFIG.contact.phoneDisplay,
+  dataProtectionContact: SITE_CONFIG.privacy.dataProtectionContact,
+  hostingProvider: SITE_CONFIG.privacy.hostingProvider,
+  databaseProvider: SITE_CONFIG.privacy.databaseProvider,
+  aiProvider: SITE_CONFIG.privacy.aiProvider,
+  mailProvider: SITE_CONFIG.privacy.mailProvider,
 };
 
 export default function DatenschutzPage() {
@@ -329,7 +330,7 @@ function LegalBlock({
   content,
 }: {
   title: string;
-  content: React.ReactNode;
+  content: ReactNode;
 }) {
   return (
     <section className="border-b border-[#E7EDF3] py-6 last:border-b-0 last:pb-0 first:pt-0">
